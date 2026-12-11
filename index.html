@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- This policy stops the page from sending data anywhere (connect-src 'none') and from loading any third-party resource. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#EEF2F7">
+  <title>Ostrich Blur: mask sensitive data in text</title>
+  <meta name="description" content="Paste a log or a chat and get it back with phone numbers, emails, keys and similar data replaced by placeholders. It runs in your browser. Nothing is uploaded or saved.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="i18n.js" defer></script>
+  <script src="mask.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <p class="wordmark" data-i18n="wordmark">Ostrich Blur</p>
+      <div class="lang" id="lang">
+        <button class="lang-button" id="lang-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-list">
+          <span class="sr-only" id="lang-label">Language</span>
+          <span id="lang-current">English</span>
+        </button>
+        <ul class="lang-list" id="lang-list" role="listbox" tabindex="-1" aria-labelledby="lang-label" hidden></ul>
+      </div>
+    </header>
+
+    <main>
+      <h1 class="headline" data-i18n="headline">Mask sensitive data in text before you share it</h1>
+      <p class="lede" data-i18n="lede">Paste a log or a chat into Original. Phone numbers, emails, keys and similar data are replaced with placeholders. It all happens on this page. Nothing is uploaded or saved, and it works offline.</p>
+
+      <div class="types" role="group" aria-labelledby="types-label">
+        <span class="types-label" id="types-label" data-i18n="typesLabel">What to mask</span>
+        <label class="pill"><input type="checkbox" name="type" value="secret" checked><span data-i18n="typeSecret">Keys and passwords</span></label>
+        <label class="pill"><input type="checkbox" name="type" value="email" checked><span data-i18n="typeEmail">Email addresses</span></label>
+        <label class="pill"><input type="checkbox" name="type" value="phone" checked><span data-i18n="typePhone">Phone numbers</span></label>
+        <label class="pill"><input type="checkbox" name="type" value="id" checked><span data-i18n="typeId">ID numbers</span></label>
+        <label class="pill"><input type="checkbox" name="type" value="card" checked><span data-i18n="typeCard">Card numbers</span></label>
+        <label class="pill"><input type="checkbox" name="type" value="ip" checked><span data-i18n="typeIp">IP and MAC addresses</span></label>
+      </div>
+
+      <div class="work">
+        <section class="pane">
+          <h2 class="pane-title" id="input-title" data-i18n="inputLabel">Original</h2>
+          <textarea class="box" id="input" aria-labelledby="input-title" placeholder="Paste text here"
+            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            data-gramm="false" data-lpignore="true"></textarea>
+          <div class="pane-actions">
+            <button class="btn btn-line" id="mask-selection" type="button" data-i18n="maskSelection" disabled>Mask selected text</button>
+            <button class="btn btn-quiet" id="example" type="button" data-i18n="example">Load an example</button>
+            <button class="btn btn-quiet" id="clear" type="button" data-i18n="clear" disabled>Clear</button>
+          </div>
+        </section>
+
+        <section class="pane">
+          <h2 class="pane-title" id="output-title" data-i18n="outputLabel">Masked</h2>
+          <div class="box out" id="output" role="region" aria-labelledby="output-title" tabindex="0"></div>
+          <div class="pane-actions">
+            <button class="btn btn-solid" id="copy" type="button" disabled>Copy masked text</button>
+            <button class="btn btn-quiet" id="reset-manual" type="button" data-i18n="resetManual" hidden>Undo manual changes</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="ground" id="ground">
+        <svg class="ostrich" viewBox="0 0 200 160" aria-hidden="true" focusable="false">
+          <path class="feather" d="M36 68 C22 54 8 58 3 72 C11 70 17 75 20 81 C13 82 8 89 9 97 C19 90 31 92 40 88 Z"/>
+          <path class="leg" d="M54 98 L50 113 L54 128 H65 M68 99 L72 113 L68 128 H79"/>
+          <g class="neck">
+            <path class="neck-line" d="M88 70 C94 52 102 34 107 16"/>
+            <path class="beak" d="M117 8 L130 12 L117 15 Z"/>
+            <ellipse class="head" cx="110" cy="11" rx="8.5" ry="6"/>
+            <circle class="eye" cx="112.5" cy="9.5" r="1.6"/>
+          </g>
+          <ellipse class="body" cx="60" cy="80" rx="33" ry="21" transform="rotate(-6 60 80)"/>
+          <path class="sand-cover" d="M0 128 H98 C112 128 120 96 142 96 C164 96 172 128 200 128 V160 H0 Z"/>
+          <path class="sand-line" d="M98 128 C112 128 120 96 142 96 C164 96 172 128 200 128"/>
+        </svg>
+        <div class="ground-notes">
+          <p class="note" data-i18n="help">Select text in Original to mask it by hand. Click a placeholder to show the original again.</p>
+          <p class="note" data-i18n="caution">Automatic detection misses things such as names and addresses. Read the result before you copy it.</p>
+        </div>
+        <div class="sand">
+          <p class="summary" id="summary" role="status"></p>
+          <ul class="counts" id="counts"></ul>
+        </div>
+      </div>
+
+      <noscript><p class="note">JavaScript is required.</p></noscript>
+    </main>
+
+    <footer class="foot">
+      <p data-i18n="fontCredit">Font: LXGW WenKai (SIL OFL 1.1)</p>
+      <a href="https://github.com/Dongss/ostrich-blur" rel="noopener noreferrer" data-i18n="source">Source</a>
+    </footer>
+  </div>
+</body>
+</html>
